@@ -82,7 +82,8 @@ OBJS += init.o
 ifeq ($(ENABLE_OVERLAY),1)
 	OBJS += sram-overlay.o
 endif
-OBJS += external/printf/printf.o
+OBJS += helper/div.o
+OBJS += helper/printf.o
 
 # Drivers
 OBJS += driver/adc.o
