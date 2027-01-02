@@ -48,7 +48,7 @@ No es compatible con LoRa ni con Meshtastic®, porque el UV-K5 no tiene radio Lo
 **Actualiza si usas canales cifrados:** en la v0.2, un mensaje podía salir sin cifrar si justo antes llegaba otro por un canal abierto.
 
 - **La radio nunca cambia de canal sola.** Avisa con `MENSAJE EN` y el número. Un borrador solo sale por el canal donde se empezó, y en los abiertos se ve `SIN CIFRAR` al escribir.
-- **No pisa a quien habla:** espera hasta 5 minutos y avisa con `CANAL OCUPADO`. Necesita el silenciador (`Sql`) en 1 o más.
+- **No pisa a quien habla:** espera hasta 5 minutos y avisa con `CANAL OCUPADO`. Con el silenciador (`Sql`) en 0 también espera, por nivel de señal, pero sin aviso y hasta un minuto.
 - **Más difícil de engañar** con mensajes grabados y vueltos a emitir.
 - **HAM:** el indicativo sale siempre antes de 10 minutos, aunque haya muchos mensajes en cola.
 - **Dos velocidades en prueba:** FSK 150 y FSK 6300. Aún no se han probado en radios reales.

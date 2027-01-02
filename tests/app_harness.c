@@ -53,8 +53,8 @@ void FM_TurnOff(void) { gFmRadioMode = false; }
 void COMMON_KeypadLockToggle(void) { gEeprom.KEY_LOCK = !gEeprom.KEY_LOCK; }
 #ifndef ENABLE_HAM
 void ST7565_BlitFullScreen(void) {}
-uint16_t BK4819_GetRSSI(void) { return 160; }
 #endif
+uint16_t BK4819_GetRSSI(void) { return BK4819_ReadRegister((BK4819_REGISTER_t)0x66); }   // 0x66: solo en el simulador
 void _putchar(char c U) {}
 void BK4819_FskEnableRx(void) { BK4819_WriteRegister(BK4819_REG_59, (1u << 12) | BK4819_ReadRegister(BK4819_REG_59)); }
 void BK4819_FskEnableTx(void) { BK4819_WriteRegister(BK4819_REG_59, (1u << 11) | BK4819_ReadRegister(BK4819_REG_59)); }
@@ -104,7 +104,6 @@ volatile bool gTxTimeoutReached;
 void BK4819_SetFrequency(uint32_t f) { BK4819_WriteRegister(BK4819_REG_38, f & 0xFFFF); BK4819_WriteRegister(BK4819_REG_39, f >> 16); }
 void SETTINGS_SetVfoFrequency(uint32_t f) { gTxVfo->pRX->Frequency = f; }
 void ST7565_BlitFullScreen(void) { frame_done(); }
-uint16_t BK4819_GetRSSI(void) { return BK4819_ReadRegister((BK4819_REGISTER_t)0x66); }   // 0x66: solo en el simulador
 T T_Scope(void) { HAM_Scope(); }
 T T_CwSetup(uint32_t mode, uint32_t wpm, uint32_t mod) { gScreenToDisplay = DISPLAY_MAIN; gEeprom.CW_WPM = wpm; gTxVfo->Modulation = mod; gTxVfo->TXP_CalculatedSetting = 100; HAM_CwSet(mode); }
 __attribute__((used)) uint32_t T_CwPoll(void) { return HAM_CwPoll(); }

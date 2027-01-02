@@ -33,6 +33,7 @@ export class Radio {
   }
   read(r) {
     if (r === 0x5f) return this.rx.shift() ?? 0xdead;
+    if (r === 0x66) return 160;
     if (r === 0x0c) return this.sending ? 1 : 0;
     if (r === 0x02) return this.sending ? BIT.TXDONE : 0;
     if (r === 0x65 || r === 0x67) return (this.seed = Math.imul(this.seed, 69069) + 1) >>> 16 & 0x1ff;

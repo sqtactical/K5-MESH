@@ -321,10 +321,48 @@ void MESHAPP_HandleInterrupt(uint16_t bits)
 		MESHAPP_EnableRx();                // irrecuperable
 }
 
+// Portadora por nivel de senal: no depende del silenciador y ve tambien el preambulo, o una trama ya
+// empezada. Lo que se puede leer en FSK sube bastante mas de 6 dB sobre el ruido. En medios dB
+enum { CARRIER_RISE = 12, FLOOR_WAIT = 20, CARRIER_MAX = 6000 };
+static uint32_t rssi_floor;            // ruido de fondo, x256; 0: sin medir
+static uint8_t  floor_wait;            // ticks sin medir, mientras el receptor se asienta
+static uint16_t carrier_ticks;         // ticks seguidos con portadora
+
+static bool carrier(void)
+{
+	return BK4819_GetRSSI() > (rssi_floor >> 8) + CARRIER_RISE;
+}
+
+static void track_floor(void)
+{
+	if (floor_wait) {
+		floor_wait--;
+		return;
+	}
+	if (rx_active)
+		return;
+	const uint32_t rssi = BK4819_GetRSSI() << 8;
+	if (rssi_floor && rssi > rssi_floor + (CARRIER_RISE << 8)) {
+		if (++carrier_ticks < CARRIER_MAX)
+			return;
+		rssi_floor = 0;                // un minuto sin un hueco no es una trama: pasa a ser el ruido
+	}
+	carrier_ticks = 0;
+	if (rssi_floor == 0)
+		rssi_floor = rssi;
+	else
+		rssi_floor += ((int32_t)(rssi - rssi_floor)) / 64;
+}
+
 bool MESH_HAL_Busy(void)
 {
 	if (rx_active)
 		return true;
+	for (unsigned int i = 0; rssi_floor && carrier(); i++) {
+		if (i == 2)                    // tres lecturas seguidas: no es un pico suelto
+			return true;
+		SYSTEM_DelayMs(2);
+	}
 	// Puede ser alguien hablando: se espera. Tras 5 minutos seguidos es interferencia
 	return gEeprom.SQUELCH_LEVEL > 0 && g_SquelchLost && gMeshUi.busy < MESH_BUSY_MAX;
 }
@@ -397,6 +435,7 @@ void MESH_HAL_Send(const uint8_t *data, uint8_t len)
 	gMuteMic      = false;
 	g_SquelchLost = false;
 	gMeshUi.busy  = 0;
+	floor_wait    = FLOOR_WAIT;
 }
 
 // ---------------------------------------------------------------- entrar y salir
@@ -417,6 +456,8 @@ static void tune(void)
 	gTxVfo->OUTPUT_POWER      = power;
 	gTxVfo->CHANNEL_BANDWIDTH = bw;
 	RADIO_ConfigureSquelchAndOutputPower(gTxVfo);
+	rssi_floor = 0;                        // otra frecuencia, otro ruido
+	floor_wait = FLOOR_WAIT;
 }
 
 static void retune(void)
@@ -533,6 +574,7 @@ void MESHAPP_TimeSlice10ms(void)
 {
 	if (rx_active && --rx_timer == 0)
 		MESHAPP_EnableRx();                // sync falso o trama cortada
+	track_floor();
 
 	if (!g_SquelchLost || gEeprom.SQUELCH_LEVEL == 0) {
 		if (gMeshUi.busy >= MESH_BUSY_WARN)
@@ -555,6 +597,7 @@ void MESHAPP_TimeSlice10ms(void)
 	if (beep_pending && !MESH_HAL_Busy()) {
 		beep_pending = false;
 		AUDIO_PlayBeep(BEEP_880HZ_200MS);
+		floor_wait = FLOOR_WAIT;
 		MESHAPP_EnableRx();                // el pitido usa los mismos registros de tono
 	}
 

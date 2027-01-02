@@ -99,8 +99,11 @@ claves AES-256 aleatorias, que solo se crean y se cambian desde ella.
 ### Antes de transmitir, escucha
 
 Si el canal está ocupado, la malla espera; a los 10 segundos sale `CANAL OCUPADO`. Tras 5 minutos seguidos lo da por interferencia
-y transmite. Para notar que alguien habla necesita el silenciador: **con `Sql` en 0 solo espera si está recibiendo un mensaje de la
-malla**, y puede pisar una conversación. Usa 1 o más.
+y transmite.
+
+Nota que alguien habla de dos formas: porque se abre el silenciador, o porque la señal supera en más de 6 dB el ruido de fondo. Lo
+segundo funciona también con `Sql` en 0, pero entonces no sale el aviso y una señal seguida de un minuto pasa a contar como ruido.
+Usa 1 o más.
 
 ## Versión HAM
 

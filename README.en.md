@@ -48,7 +48,7 @@ It is not compatible with LoRa or Meshtastic®, because the UV-K5 has no LoRa ra
 **Update if you use encrypted channels:** in v0.2, a message could go out unencrypted if another one arrived on an open channel just before.
 
 - **The radio never changes channel by itself.** It shows `MESSAGE IN` and the number. A draft can only be sent on the channel where it was started, and open channels show `NOT ENCRYPTED` while you write.
-- **It does not talk over anyone:** it waits for up to 5 minutes and shows `CHANNEL BUSY`. It needs the squelch (`Sql`) at 1 or more.
+- **It does not talk over anyone:** it waits for up to 5 minutes and shows `CHANNEL BUSY`. With the squelch (`Sql`) at 0 it still waits, by signal level, but without the notice and for up to a minute.
 - **Harder to fool** with messages that were recorded and sent again.
 - **HAM:** the callsign always goes out within 10 minutes, even with many messages waiting.
 - **Two speeds being tested:** FSK 150 and FSK 6300. They have not been tried on real radios yet.

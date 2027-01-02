@@ -69,7 +69,7 @@ env = {**os.environ, "MESH_ELF": str(mesh), "APP_ELF": str(app), "UART_ELF": str
 # las pantallas en ingles, con las mismas pruebas y a la vez
 english = subprocess.Popen(["node", "--test", "--test-reporter=spec", "tests/app.test.mjs", "tests/ham.test.mjs"], cwd=ROOT, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                            env={**env, "APP_ELF": str(appen), "APP_HAM_ELF": str(hamen), "SHOTS": str(out / "pantallas-en.png"), "SHOTS_HAM": str(out / "pantallas-ham-en.png")})
-code = subprocess.run(["node", "--test", "--test-reporter=spec", "tests/mesh.test.mjs", "tests/app.test.mjs", "tests/web.test.mjs", "tests/fec.test.mjs", "tests/power.test.mjs", "tests/ham.test.mjs", "tests/config.test.mjs", "tests/i18n.test.mjs", "tests/libc.test.mjs"],
+code = subprocess.run(["node", "--test", "--test-reporter=spec", "tests/mesh.test.mjs", "tests/app.test.mjs", "tests/web.test.mjs", "tests/fec.test.mjs", "tests/power.test.mjs", "tests/ham.test.mjs", "tests/config.test.mjs", "tests/i18n.test.mjs", "tests/libc.test.mjs", "tests/carrier.test.mjs"],
                         cwd=ROOT, env=env).returncode
 sys.stdout.flush()
 sys.stdout.buffer.write(b"\n--- en ingles\n" + english.communicate()[0])
